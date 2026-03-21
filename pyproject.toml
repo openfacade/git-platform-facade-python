@@ -1,5 +1,5 @@
 [project]
-name = "pypi-package-name"
+name = "git-platform-facade"
 version = "0.0.1"
 readme = "README.md"
 
@@ -18,9 +18,9 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/git-org-name/git-repo-name"
-Repository = "https://github.com/git-org-name/git-repo-name"
-Documentation = "https://github.com/git-org-name/git-repo-name#readme"
+Homepage = "https://github.com/openface/git-platform-facade-python"
+Repository = "https://github.com/openface/git-platform-facade-python"
+Documentation = "https://github.com/openface/git-platform-facade-python#readme"
 
 [tool.mypy]
 python_version = "3.11"
