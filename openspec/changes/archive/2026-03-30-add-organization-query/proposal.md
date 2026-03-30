@@ -1,13 +1,13 @@
 ## Why
 
-The library defines a unified model for namespace-like entities, but it does not yet make organization query behavior explicit enough to implement consistently across GitHub, Gitee, and GitCode. This change narrows that gap with a small, implementation-ready contract focused only on reading organization information.
+该库为类似命名空间的实体定义了统一模型，但目前对组织查询行为的定义还不够明确，难以在 GitHub、Gitee 和 GitCode 之间保持一致实现。本次变更通过一个小而可落地的契约来缩小这一差距，并且仅聚焦于组织信息的读取。
 
 ## What Changes
 
-- Define explicit organization query behavior in the core spec for the unified platform facade.
-- Cover read-only organization operations such as fetching an organization by identity and listing organizations visible to the current access context.
-- Clarify consistent result semantics for organization query across supported providers.
-- Exclude repository access, repository listing, and any create, update, or delete organization operations from this change.
+- 在统一平台门面的核心规范中，明确组织查询行为。
+- 覆盖只读的组织操作，例如按身份获取组织、列出当前访问上下文可见的组织。
+- 明确在受支持提供方之间组织查询的一致结果语义。
+- 本次变更不包含仓库访问、仓库列表，以及任何组织的创建、更新、删除操作。
 
 ## Capabilities
 
@@ -15,8 +15,8 @@ The library defines a unified model for namespace-like entities, but it does not
 <!-- None -->
 
 ### Modified Capabilities
-- `core`: Narrow the namespace discovery requirements to explicitly define organization query behavior as a read-only cross-platform capability.
+- `core`: 收敛命名空间发现相关要求，显式将组织查询定义为跨平台的只读能力。
 
 ## Impact
 
-Affected artifacts are the core OpenSpec requirements and the corresponding implementation for provider adapters and shared query models that expose organization data. No repository APIs, write operations, or new external dependencies are included in this change.
+受影响的产物包括核心 OpenSpec 需求，以及提供方适配器和共享查询模型中暴露组织数据的对应实现。本次变更不包含仓库 API、写操作或新的外部依赖。

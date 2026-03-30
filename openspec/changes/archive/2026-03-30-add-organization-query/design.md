@@ -1,45 +1,45 @@
 ## Context
 
-`git-platform-facade-python` already defines a canonical namespace-like model in the `core` spec, but the organization query path is still too implicit to guide implementation. This change needs a small design because the read-only query surface must work consistently across GitHub, Gitee, and GitCode while preserving provider-specific identity and error semantics.
+`git-platform-facade-python` 已在 `core` 规范中定义了规范化的类命名空间模型，但组织查询路径仍然过于隐式，无法有效指导实现。该变更需要一个小型设计，因为只读查询接口必须在 GitHub、Gitee 和 GitCode 上保持一致，同时保留提供方特有的身份与错误语义。
 
 ## Goals / Non-Goals
 
 **Goals:**
-- Define a minimal read-only organization query surface for the unified facade.
-- Reuse the existing canonical namespace model rather than introducing a separate organization-only resource type.
-- Make provider differences visible through normalized result semantics for success, not found, access restriction, and provider failure.
-- Keep the change narrow enough to implement immediately after the spec delta and tasks are written.
+- 为统一门面定义最小化的只读组织查询接口。
+- 复用现有的规范化命名空间模型，而不是引入单独的“仅组织”资源类型。
+- 通过标准化结果语义体现提供方差异，覆盖成功、未找到、访问受限和提供方失败等情况。
+- 将变更范围控制在可于规范增量和任务编写完成后立即实施的程度。
 
 **Non-Goals:**
-- Repository lookup, repository listing, or any repository metadata behavior.
-- Create, update, delete, or membership-management operations for organizations.
-- Broad redesign of the library's abstraction surface beyond the organization query path.
+- 仓库查询、仓库列表或任何仓库元数据行为。
+- 组织的创建、更新、删除或成员关系管理操作。
+- 超出组织查询路径范围的库抽象层大规模重构。
 
 ## Decisions
 
 ### Treat organization query as a specialization of existing namespace access
 
-The implementation should build on the current canonical namespace model and tighten it around organization-like entities. This avoids duplicating resource concepts and keeps the change aligned with the existing `core` capability.
+实现应基于当前规范化命名空间模型，并围绕类组织实体进行收敛。这可以避免重复的资源概念，并使变更与现有 `core` 能力保持一致。
 
-Alternative considered: introduce a new top-level organization capability and resource model.
-This was rejected because the current spec already treats organization-like entities as namespace-like resources, and splitting them now would add new abstraction surface without clear benefit.
+备选方案：引入新的顶层组织能力与资源模型。
+该方案被否决，因为当前规范已将类组织实体视为类命名空间资源，此时拆分会在收益不明确的情况下增加新的抽象层。
 
 ### Limit the initial query surface to get-by-identity and list-visible-organizations
 
-The implementation should support two read operations: fetching a single organization by provider-recognized identity and listing organizations visible in the current access context. These operations match the proposal and provide a complete first slice for organization query without pulling in repository behavior.
+实现应支持两个读取操作：按提供方识别的身份获取单个组织，以及列出当前访问上下文中可见的组织。这两项操作与提案一致，并可在不引入仓库行为的前提下，构成组织查询的完整首个切片。
 
-Alternative considered: include related repository enumeration under organization query.
-This was rejected because it would expand the contract into repository semantics and make the first implementation less clear.
+备选方案：在组织查询下同时包含相关仓库枚举。
+该方案被否决，因为这会将契约扩展到仓库语义，导致首版实现边界不清。
 
 ### Preserve provider identity and explicit failure modes
 
-Returned organization resources should retain platform identity and provider-scoped identifiers. Query results should distinguish not found, access restriction, unsupported capability, and operational failure rather than collapsing them into a generic error path.
+返回的组织资源应保留平台身份与提供方作用域标识符。查询结果应区分未找到、访问受限、不支持能力和运行失败，而不是将其折叠为通用错误路径。
 
-Alternative considered: normalize all unsuccessful reads into a single absence result.
-This was rejected because it would conflict with the existing core error semantics and hide important provider behavior from consumers.
+备选方案：将所有非成功读取统一归一化为单一“缺失”结果。
+该方案被否决，因为它会与现有核心错误语义冲突，并隐藏对使用方重要的提供方行为差异。
 
 ## Risks / Trade-offs
 
-- [Provider namespace models do not align perfectly with "organization"] -> Mitigation: keep the contract centered on canonical namespace-like resources and document unsupported or ambiguous provider behavior explicitly.
-- [A minimal query surface may need extension soon after implementation] -> Mitigation: limit this change to the two read operations and use later changes for repository or mutation workflows.
-- [Provider APIs may expose different identifier shapes] -> Mitigation: define query behavior around provider-recognized identity while preserving canonical result semantics.
+- [提供方命名空间模型与“组织”并非完全对齐] -> 缓解：让契约聚焦规范化的类命名空间资源，并对不支持或有歧义的提供方行为进行显式说明。
+- [最小查询接口可能在实现后不久就需要扩展] -> 缓解：将本次变更限制为两个读取操作，并在后续变更中处理仓库或变更类工作流。
+- [提供方 API 可能暴露不同形态的标识符] -> 缓解：围绕提供方可识别的身份定义查询行为，同时保持规范化结果语义。
